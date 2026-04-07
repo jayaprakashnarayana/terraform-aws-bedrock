@@ -1,0 +1,228 @@
+
+[0m[3mResult #1[0m [0m[1m[31mCRITICAL[39m[0m[39m[0m [1mSecurity group rule allows egress to multiple public internet addresses.[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mnetwork.tf[2m[3m:44
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[90m   27  [0m[0m  [38;5;33mresource[0m [38;5;37m"aws_security_group"[0m [38;5;37m"bedrock_vpc_endpoints_sg"[0m {[0m
+[0m[90m   ..  [0m
+[0m[31m   44  [0m[0m[31m[[39m[0m[0m [0m    [38;5;245mcidr_blocks[0m = [[38;5;37m"0.0.0.0/0"[0m][0m
+[0m[90m   ..  [0m
+[0m[90m   50  [0m[0m  }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-no-public-egress-sgr
+[0m[0m  [2m    Impact[0m Your port is egressing data to the internet
+[0m[0m  [2mResolution[0m Set a more restrictive cidr range
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/no-public-egress-sgr/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResults #2-3[0m [0m[31mHIGH[39m[0m [1mIAM policy document uses sensitive action 'bedrock:InvokeModel' on wildcarded resource '*'[0m [2m(2 similar results)[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3miam.tf[2m[3m:118
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[90m  113  [0m[0m  [38;5;33mresource[0m [38;5;37m"aws_iam_policy"[0m [38;5;37m"client_invoke_policy"[0m {[0m
+[0m[90m  ...  [0m
+[0m[31m  118  [0m[0m[31m[[39m[0m[0m     [38;5;245mVersion[0m = [38;5;37m"2012-10-17"[0m,[0m
+[0m[90m  ...  [0m
+[0m[90m  132  [0m[0m  }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2mIndividual Causes
+[0m[0m  [2m- [0m[3miam.tf[2m[3m:113-132 (aws_iam_policy.client_invoke_policy)[0m [2m[3m2 instances
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-iam-no-policy-wildcards
+[0m[0m  [2m    Impact[0m Overly permissive policies may grant access to sensitive resources
+[0m[0m  [2mResolution[0m Specify the exact permissions required, and to which resources they should apply instead of using wildcards.
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/iam/no-policy-wildcards/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #4[0m [0m[31mHIGH[39m[0m [1mBucket does not encrypt data with a customer managed key.[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[2m[3m:18-25
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m   18  [0m[0m [0m[0m [38;5;33mresource[0m [38;5;37m"aws_s3_bucket_server_side_encryption_configuration"[0m [38;5;37m"training_data_sse"[0m {[0m
+[0m[31m   19  [0m[0m [0m[0m   [38;5;245mbucket[0m = aws_s3_bucket.training_data.id[0m
+[0m[31m   20  [0m[0m [0m[0m   rule {[0m
+[0m[31m   21  [0m[0m [0m[0m     apply_server_side_encryption_by_default {[0m
+[0m[31m   22  [0m[0m [0m[0m       [38;5;245msse_algorithm[0m = [38;5;37m"AES256"[0m
+[0m[31m   23  [0m[0m [0m[0m [0m    }[0m
+[0m[31m   24  [0m[0m [0m[0m   }[0m
+[0m[31m   25  [0m[0m [0m[0m }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-s3-encryption-customer-key
+[0m[0m  [2m    Impact[0m Using AWS managed keys does not allow for fine grained control
+[0m[0m  [2mResolution[0m Enable encryption using customer managed keys
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/s3/encryption-customer-key/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket#enable-default-server-side-encryption[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #5[0m [0m[31mHIGH[39m[0m [1mBucket does not encrypt data with a customer managed key.[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[3m[2m:47-54
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m   47  [0m[0m [0m[0m [38;5;33mresource[0m [38;5;37m"aws_s3_bucket_server_side_encryption_configuration"[0m [38;5;37m"model_output_sse"[0m {[0m
+[0m[31m   48  [0m[0m [0m[0m   [38;5;245mbucket[0m = aws_s3_bucket.model_output.id[0m
+[0m[31m   49  [0m[0m [0m[0m   rule {[0m
+[0m[31m   50  [0m[0m [0m[0m     apply_server_side_encryption_by_default {[0m
+[0m[31m   51  [0m[0m [0m[0m       [38;5;245msse_algorithm[0m = [38;5;37m"AES256"[0m
+[0m[31m   52  [0m[0m [0m[0m [0m    }[0m
+[0m[31m   53  [0m[0m [0m[0m   }[0m
+[0m[31m   54  [0m[0m [0m[0m }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-s3-encryption-customer-key
+[0m[0m  [2m    Impact[0m Using AWS managed keys does not allow for fine grained control
+[0m[0m  [2mResolution[0m Enable encryption using customer managed keys
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/s3/encryption-customer-key/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket#enable-default-server-side-encryption[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #6[0m [0m[33mMEDIUM[39m[0m [1mBucket does not have logging enabled[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[3m[2m:35-37
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m   35  [0m[0m [0m[0m [0m[38;5;33mresource[0m [38;5;37m"aws_s3_bucket"[0m [38;5;37m"model_output"[0m {[0m
+[0m[31m   36  [0m[0m [0m[0m   [38;5;245mbucket[0m = [38;5;37m"[0m[38;5;37m${[0m[38;5;33mvar[0m.project_name[38;5;37m}[0m[38;5;37m-output-[0m[38;5;37m${[0mrandom_id.bucket_suffix.hex[38;5;37m}[0m[38;5;37m"[0m
+[0m[31m   37  [0m[0m [0m[0m [0m}[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-s3-enable-bucket-logging
+[0m[0m  [2m    Impact[0m There is no way to determine the access to this bucket
+[0m[0m  [2mResolution[0m Add a logging block to the resource to enable access logging
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/s3/enable-bucket-logging/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #7[0m [0m[33mMEDIUM[39m[0m [1mBucket does not have logging enabled[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mmain.tf[3m[2m:6-8
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m    6  [0m[0m [0m[0m [0m[38;5;33mresource[0m [38;5;37m"aws_s3_bucket"[0m [38;5;37m"training_data"[0m {[0m
+[0m[31m    7  [0m[0m [0m[0m   [38;5;245mbucket[0m = [38;5;37m"[0m[38;5;37m${[0m[38;5;33mvar[0m.project_name[38;5;37m}[0m[38;5;37m-training-[0m[38;5;37m${[0mrandom_id.bucket_suffix.hex[38;5;37m}[0m[38;5;37m"[0m
+[0m[31m    8  [0m[0m [0m[0m [0m}[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-s3-enable-bucket-logging
+[0m[0m  [2m    Impact[0m There is no way to determine the access to this bucket
+[0m[0m  [2mResolution[0m Add a logging block to the resource to enable access logging
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/s3/enable-bucket-logging/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #8[0m [0m[33mMEDIUM[39m[0m [1mVPC Flow Logs is not enabled for VPC [0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mnetwork.tf[2m[3m:6-14
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[31m    6  [0m[0m [0m[0m [0m[38;5;33mresource[0m [38;5;37m"aws_vpc"[0m [38;5;37m"bedrock_vpc"[0m {[0m
+[0m[31m    7  [0m[0m [0m[0m   [38;5;245mcidr_block[0m           = [38;5;33mvar[0m.vpc_cidr[0m
+[0m[31m    8  [0m[0m [0m[0m   [38;5;245menable_dns_support[0m   = [38;5;166mtrue[0m
+[0m[31m    9  [0m[0m [0m[0m [0m  [38;5;245menable_dns_hostnames[0m = [38;5;166mtrue[0m
+[0m[31m   10  [0m[0m [0m[0m [0m[0m
+[0m[31m   11  [0m[0m [0m[0m   [38;5;245mtags[0m = {[0m
+[0m[31m   12  [0m[0m [0m[0m     [38;5;245mName[0m = [38;5;37m"[0m[38;5;37m${[0m[38;5;33mvar[0m.project_name[38;5;37m}[0m[38;5;37m-vpc"[0m
+[0m[31m   13  [0m[0m [0m[0m [0m  }[0m
+[0m[31m   14  [0m[0m [0m[0m }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-require-vpc-flow-logs-for-all-vpcs
+[0m[0m  [2m    Impact[0m Without VPC flow logs, you risk not having enough information about network traffic flow to investigate incidents or identify security issues.
+[0m[0m  [2mResolution[0m Enable flow logs for VPC
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/require-vpc-flow-logs-for-all-vpcs/[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #9[0m [0m[97mLOW[39m[0m [1mSecurity group rule does not have a description.[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mnetwork.tf[2m[3m:33-38
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[90m   27  [0m[0m  [38;5;33mresource[0m [38;5;37m"aws_security_group"[0m [38;5;37m"bedrock_vpc_endpoints_sg"[0m {[0m
+[0m[90m   ..  [0m
+[0m[31m   33  [0m[0m[31m┌[39m[0m[0m [0m  ingress {[0m
+[0m[31m   34  [0m[0m[31m│[39m[0m[0m     [38;5;245mfrom_port[0m   = [38;5;37m443[0m
+[0m[31m   35  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mto_port[0m     = [38;5;37m443[0m
+[0m[31m   36  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mprotocol[0m    = [38;5;37m"tcp"[0m
+[0m[31m   37  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mcidr_blocks[0m = [[38;5;33mvar[0m.vpc_cidr][0m
+[0m[31m   38  [0m[0m[31m└[39m[0m[0m   }[0m
+[0m[90m   ..  [0m
+[0m[90m   50  [0m[0m  }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-add-description-to-security-group-rule
+[0m[0m  [2m    Impact[0m Descriptions provide context for the firewall rule reasons
+[0m[0m  [2mResolution[0m Add descriptions for all security groups rules
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/add-description-to-security-group-rule/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m[3mResult #10[0m [0m[97mLOW[39m[0m [1mSecurity group rule does not have a description.[0m [2m[0m
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────
+[0m[0m  [3mnetwork.tf[2m[3m:40-45
+[0m[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m[90m   27  [0m[0m  [38;5;33mresource[0m [38;5;37m"aws_security_group"[0m [38;5;37m"bedrock_vpc_endpoints_sg"[0m {[0m
+[0m[90m   ..  [0m
+[0m[31m   40  [0m[0m[31m┌[39m[0m[0m   egress {[0m
+[0m[31m   41  [0m[0m[31m│[39m[0m[0m     [38;5;245mfrom_port[0m   = [38;5;37m0[0m
+[0m[31m   42  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mto_port[0m     = [38;5;37m0[0m
+[0m[31m   43  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mprotocol[0m    = [38;5;37m"-1"[0m
+[0m[31m   44  [0m[0m[31m│[39m[0m[0m [0m    [38;5;245mcidr_blocks[0m = [[38;5;37m"0.0.0.0/0"[0m][0m
+[0m[31m   45  [0m[0m[31m└[39m[0m[0m   }[0m
+[0m[90m   ..  [0m
+[0m[90m   50  [0m[0m  }[0m
+[0m[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+[0m[0m  [2m        ID[0m[3m aws-ec2-add-description-to-security-group-rule
+[0m[0m  [2m    Impact[0m Descriptions provide context for the firewall rule reasons
+[0m[0m  [2mResolution[0m Add descriptions for all security groups rules
+[0m[0m
+  [2mMore Information[0m[0m[0m
+  [2m-[0m [34mhttps://aquasecurity.github.io/tfsec/v1.28.14/checks/aws/ec2/add-description-to-security-group-rule/[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group[0m[0m
+  [2m-[0m [34mhttps://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule[0m[0m
+[90m──────────────────────────────────────────────────────────────────────────────────────[39m
+
+
+[0m[0m  [1mtimings[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mdisk i/o            [0m 1.665501ms
+[0m[0m  [2mparsing             [0m 2.654416ms
+[0m[0m  [2madaptation          [0m 1.838917ms
+[0m[0m  [2mchecks              [0m 2.5875ms
+[0m[0m  [2mtotal               [0m 8.746334ms
+[0m
+[0m  [1mcounts[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mmodules downloaded  [0m 0
+[0m[0m  [2mmodules processed   [0m 1
+[0m[0m  [2mblocks processed    [0m 44
+[0m[0m  [2mfiles read          [0m 6
+[0m
+[0m  [1mresults[0m
+  ──────────────────────────────────────────
+[0m[0m  [2mpassed              [0m 23
+[0m[0m  [2mignored             [0m 0
+[0m[0m  [2mcritical            [0m 1
+[0m[0m  [2mhigh                [0m 4
+[0m[0m  [2mmedium              [0m 3
+[0m[0m  [2mlow                 [0m 2
+[0m
+[0m  [31m[1m23 passed, 10 potential problem(s) detected.
+
+[0m

@@ -124,7 +124,17 @@ resource "aws_iam_policy" "client_invoke_policy" {
           "bedrock:InvokeModelWithResponseStream"
         ],
         Resource = [
-          var.create_provisioned_model ? aws_bedrock_provisioned_model_throughput.this[0].provisioned_model_arn : "*"
+          var.create_provisioned_model ? aws_bedrock_provisioned_model_throughput.this[0].provisioned_model_arn : "arn:${data.aws_partition.current.partition}:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:provisioned-model/*"
+        ]
+      },
+      {
+        Effect = "Allow",
+        Action = [
+          "kms:Decrypt",
+          "kms:GenerateDataKey*"
+        ],
+        Resource = [
+          aws_kms_key.bedrock_key.arn
         ]
       }
     ]

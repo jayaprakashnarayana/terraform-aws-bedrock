@@ -15,11 +15,18 @@ resource "aws_s3_bucket_public_access_block" "training_data_public_block" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_logging" "training_data_logging" {
+  bucket        = aws_s3_bucket.training_data.id
+  target_bucket = aws_s3_bucket.logging_bucket.id
+  target_prefix = "training-data-logs/"
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "training_data_sse" {
   bucket = aws_s3_bucket.training_data.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      kms_master_key_id = aws_kms_key.bedrock_key.arn
+      sse_algorithm     = "aws:kms"
     }
   }
 }
@@ -44,11 +51,18 @@ resource "aws_s3_bucket_public_access_block" "model_output_public_block" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_logging" "model_output_logging" {
+  bucket        = aws_s3_bucket.model_output.id
+  target_bucket = aws_s3_bucket.logging_bucket.id
+  target_prefix = "model-output-logs/"
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "model_output_sse" {
   bucket = aws_s3_bucket.model_output.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      kms_master_key_id = aws_kms_key.bedrock_key.arn
+      sse_algorithm     = "aws:kms"
     }
   }
 }
@@ -80,7 +94,7 @@ resource "aws_bedrock_custom_model" "this" {
     s3_uri = var.training_data_s3_uri != "" ? var.training_data_s3_uri : "s3://${aws_s3_bucket.training_data.id}/train.jsonl"
   }
 
-  custom_model_kms_key_id = null
+  custom_model_kms_key_id = aws_kms_key.bedrock_key.arn
 
   tags = var.custom_model_tags
 

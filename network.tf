@@ -13,6 +13,13 @@ resource "aws_vpc" "bedrock_vpc" {
   }
 }
 
+resource "aws_flow_log" "vpc_flow_log" {
+  log_destination      = aws_s3_bucket.logging_bucket.arn
+  log_destination_type = "s3"
+  traffic_type         = "ALL"
+  vpc_id               = aws_vpc.bedrock_vpc.id
+}
+
 resource "aws_subnet" "bedrock_subnet" {
   vpc_id                  = aws_vpc.bedrock_vpc.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 4, 0)
@@ -31,6 +38,7 @@ resource "aws_security_group" "bedrock_vpc_endpoints_sg" {
 
   # Allow inbound HTTPS from within the VPC for Bedrock inference
   ingress {
+    description = "Allow inbound HTTPS from within the VPC for Bedrock inference"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
@@ -38,10 +46,11 @@ resource "aws_security_group" "bedrock_vpc_endpoints_sg" {
   }
 
   egress {
+    description = "Allow all outbound traffic internally to the VPC only"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_cidr]
   }
 
   tags = {
