@@ -36,6 +36,26 @@ module "bedrock_custom_model" {
 }
 ```
 
+## AWS Authentication
+
+**Do not hardcode or commit your AWS Access Keys into these files.** Terraform automatically looks for your secure AWS credentials in your environment. 
+
+Before running any Terraform commands, you must provide your AWS credentials using one of the following secure methods:
+
+**Method 1: Environment Variables (Recommended for CI/CD or temporary sessions)**
+```bash
+export AWS_ACCESS_KEY_ID="your_access_key"
+export AWS_SECRET_ACCESS_KEY="your_secret_key"
+export AWS_SESSION_TOKEN="your_session_token" # (If using temporary credentials)
+```
+
+**Method 2: AWS CLI configuration (Recommended for Local Development)**
+Run the following command and follow the prompts:
+```bash
+aws configure
+```
+This will securely store your credentials in `~/.aws/credentials` where Terraform will automatically find them.
+
 ## How to Run
 
 To execute this module and build the resources in AWS, run the following commands sequentially from your terminal:
