@@ -36,6 +36,36 @@ module "bedrock_custom_model" {
 }
 ```
 
+## How to Run
+
+To execute this module and build the resources in AWS, run the following commands sequentially from your terminal:
+
+1. **Initialize Terraform:** This downloads the necessary AWS provider plugins.
+   ```bash
+   terraform init
+   ```
+
+2. **Validate the Configuration:** Ensure your syntax and variables are correct.
+   ```bash
+   terraform validate
+   ```
+
+3. **Preview Changes (Plan):** See exactly what resources Terraform will create in your AWS account before it actually does it.
+   ```bash
+   terraform plan
+   ```
+
+4. **Deploy Infrastructure (Apply):** Execute the plan to build the VPC, Buckets, Roles, and kick off the model training job.
+   ```bash
+   terraform apply
+   ```
+   *Type `yes` when prompted to confirm the deployment.*
+
+5. **Tear Down (Destroy):** When you are done and want to delete all resources (to prevent ongoing costs).
+   ```bash
+   terraform destroy
+   ```
+
 ## Inputs
 
 | Name | Description | Type | Default |
