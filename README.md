@@ -1,0 +1,54 @@
+# AWS Bedrock Terraform Module
+
+This Terraform module automates the execution of deploying an advanced AWS Bedrock landscape, which allows you to:
+1. Build a **Bedrock Custom Model** (fine-tune a foundation model).
+2. Deploy the custom model as a **Provisioned Throughput** endpoint so you can run it inside AWS.
+3. Establish a **secured VPC**, Private Subnets, and **Bedrock VPC Interface Endpoints** to ensure network calls don't traverse the public internet.
+4. Auto-generate the **IAM least privilege** roles required for training the model and invoking it.
+
+## Overview
+
+AWS Bedrock handles models differently than traditional EC2/SageMaker deployments. Foundation models (like Titan or Claude) are accessed via serverless IAM-authenticated APIs. However, if you want your *own* fine-tuned model managed privately with guaranteed capacity, you:
+1. Define a Custom Model (which kicks off a training job).
+2. Purchase a Provisioned Throughput (which is the actual deployed infrastructure of the model).
+
+## Cost Warning
+
+> **WARNING**: Creating Provisioned Throughput in Amazon Bedrock is **extremely expensive** (typically thousands of dollars per month depending on the model and commitment).
+> By default, `create_provisioned_model` is set to `false`, meaning this module will *only* spin up the VPC, S3 training buckets, and kick off the one-time custom model training job. If you intend to deploy the model fully, set `create_provisioned_model = true`.
+
+## Prerequisite: Training Data
+
+You must provide JSONL training data. The module will create an S3 Bucket for you (`training_data_bucket_name` in the module outputs). If you apply without setting `training_data_s3_uri`, the job might fail pending missing data.
+
+## Usage Example
+
+```hcl
+module "bedrock_custom_model" {
+  source = "./terraform-aws-bedrock"
+
+  project_name          = "my-titan"
+  aws_region            = "us-east-1"
+  base_model_identifier = "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-text-lite-v1"
+  
+  # Set this to true to actually deploy the model for inference (be aware of costs)
+  create_provisioned_model = false
+}
+```
+
+## Inputs
+
+| Name | Description | Type | Default |
+|------|-------------|------|---------|
+| `base_model_identifier` | Foundation Model ARN to fine tune | `string` | `amazon.titan-text-lite-v1` |
+| `create_provisioned_model` | Decides if inference deployment is made | `bool` | `false` |
+| `hyperparameters` | Training tuning data | `map(string)` | ... |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| `custom_model_arn` | ARN of the model trained |
+| `provisioned_model_arn` | ARN of the running model (if deployed) |
+| `bedrock_access_role_arn` | The role you assume to run model predictions |
+| `vpc_id` | The secure VPC created |
